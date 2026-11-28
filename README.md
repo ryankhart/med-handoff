@@ -127,11 +127,13 @@ That review is the reason to trust the app more than a weekend project, and also
 
 ## Support the project
 
-The app is free and will stay free to run yourself. Donation links will appear here once they're set up. Until then, telling another caregiving family about it, or [reporting a problem](https://github.com/ryankhart/med-handoff/issues), helps the most.
+The app is free and will stay free to run yourself. If it helps your family, you can help keep it maintained with a [tip on Ko-fi](https://ko-fi.com/ryankhart) (no account needed).
+
+Telling another caregiving family about it, or [reporting a problem](https://github.com/ryankhart/med-handoff/issues), helps just as much.
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome, including AI-assisted ones. Start with [CONTRIBUTING.md](CONTRIBUTING.md); it explains the checks every change has to pass and how pull requests are reviewed. Please report security problems privately, as described in [SECURITY.md](SECURITY.md), and never post real names or health details in an issue.
+Bug reports, ideas and pull requests are welcome, including AI-assisted ones, and questions are welcome in [Discussions](https://github.com/ryankhart/med-handoff/discussions). Start with [CONTRIBUTING.md](CONTRIBUTING.md); it explains the checks every change has to pass and how pull requests are reviewed. Please report security problems privately, as described in [SECURITY.md](SECURITY.md), and never post real names or health details in an issue.
 
 ## Development
 
