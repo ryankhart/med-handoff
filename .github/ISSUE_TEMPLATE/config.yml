@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question
+    url: https://github.com/ryankhart/med-handoff/discussions
+    about: Help setting it up or using it, and ideas you'd like to talk through first.
   - name: Report a security problem (private)
     url: https://github.com/ryankhart/med-handoff/security/advisories/new
     about: Please don't open a public issue for anything that could expose a family's data.
