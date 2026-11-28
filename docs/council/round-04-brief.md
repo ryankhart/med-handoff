@@ -1,0 +1,74 @@
+# Council brief: build review, round 4
+
+You are a judge on a review council. **Read-only**: do not edit, create or delete files in the repository, do not commit, do not install packages. You may run the project's own checks (below), which only write to temporary folders.
+
+## What you are reviewing
+
+This repository is a new app, so the change under review is the whole repository at commit `af188fb`. It is **Med Handoff**, a shared medication-timer web app (installable PWA; Node 22 + built-in SQLite; Preact + htm with no build step) for a family caring for a hospice patient at home in shifts, on mixed iPhone and Android phones. The goal is feature parity with the public feature set of an existing commercial medication-timer app as an original app, plus hospice/shift additions.
+
+Since the previous review round, two code commits landed (`f9325c6`, `af188fb`; `git log` and `git show --stat` describe them). Judge the app as it is now, not the diff alone.
+
+Start with `README.md` and `docs/PLAN.md` (sections 11 and 12 are the latest decisions and override sections 1–10). Then the code: `src/shared` (time, schedule and dose-limit engines, used by server and phone), `src/server` (HTTP, DB, auth, care actions, scheduler, push, reports, backups, revocations) with API routes by area in `src/server/routes`, `public` (the app), `test`, `scripts`, `Dockerfile`.
+
+Screenshots of the running app at phone size (390×844, 2×) are in `docs/council/screens/` — look at them: `today-light.png`, `today-light-full.png`, `today-after-dose.png`, `today-dark.png`, `today-night-large.png`, `give-sheet.png`, `give-too-soon.png`, `give-offline.png`, `give-order-changed.png` (instructions changed while the sheet was open), `offline-cold-launch.png` (app opened with the server unreachable), `nurse-change.png`, `meds.png`, `med-editor.png`, `log.png`, `readings.png`, `more.png`, `members.png`, `notifications.png`, `settings.png`, `team.png`, `reports.png`, `pickup.png`, `bedside.png`, `bedside-strip-on-log.png` (bedside alarm still on while another screen is open), `report.png` (printed report, desktop width), `welcome.png`. They use an invented demo household.
+
+## Checks you may run
+
+In PowerShell, Node is not on the system PATH; first run:
+`$env:Path = "C:\path\to\node;" + $env:Path`
+then, from the repository folder:
+- `npm test` — unit and API tests (node:test).
+- `node --disable-warning=ExperimentalWarning scripts/e2e.js` — two caregivers in headless Chrome: live sync, claims, the too-soon guard, offline record and replay, instructions changing while Give is open, focus staying in sheets, a save that fails mid-way, caregiver order change, bedside mode across screens, offline cold launch, console errors. **Do not pass `--screens`** (that writes into the repo).
+
+## Already decided (do not re-propose; score how well they are done)
+
+- Original name, look and copy; parity with that app's features, not a visual copy.
+- An installable web app (PWA), not native store apps; must work on iPhone (16.4+, Home Screen install) and Android.
+- Single Node process with SQLite; Preact + htm loaded directly with no build step; offline queue in localStorage (not IndexedDB); the service worker caches only the app shell, never health data.
+- No passwords: setup code, single-use expiring invites with admin approval, recovery codes for admins, revocable device sessions. No household PIN (phones have a lock screen).
+- Hosting and going live are a later decision by the owner; the app only has to support "this PC behind a tunnel" and "a small cloud host" (Dockerfile provided).
+- The real-iPhone check (plan §12 item 2) is a manual step for the owner; don't mark the build down for not having done it, but do judge whether the code makes it likely to pass.
+- Scope was not cut: episodes, routines, guest links, CSV, viewer role and the other §11 parity additions stay. Growth charts, NFC, watch, voice and browser extension are deferred.
+- Everything is free; there are no accounts beyond the household.
+- Decided in round 1:
+  - Snooze belongs to the person who tapped it, lasts at most 15 minutes, and never delays anyone else's reminders or escalations.
+  - An unrecorded scheduled dose stays on Today as "Missed?" for 7 days; after that it still shows as "not recorded" on the nurse report.
+  - Caregivers may put a medicine on hold or resume it (with a reason); stopping or restarting a medicine is admin-only.
+  - Revocations (signed-out devices, removed people, role changes, used or cancelled invites, used recovery codes, turned-off guest links) are appended to `data/revocations.jsonl` beside the database and re-applied by `scripts/restore.js`.
+  - "Now" doses are stamped with the server's clock; a time the caregiver typed is taken as entered; offline phone-clock times are corrected for measured skew.
+  - A new medicine's first instructions start when it is added (no back-filled "Missed?" for earlier today).
+  - A guest link is fixed at creation to one person and the last N days; it shows only that person's notes.
+  - `TRUST_PROXY` is a count of trusted proxy hops.
+- Decided in round 2:
+  - If the person who snoozed is the only one on shift (and nobody has "always remind me"), the others still first hear at the overdue stage; the app says so when snoozing instead of waking off-shift people.
+  - A medicine's unit can't change once doses or stock are recorded; changing it means stopping the medicine and adding it again.
+  - Push is sent only to the browsers' own push services (Google, Apple, Mozilla, Microsoft); `PUSH_HOSTS_EXTRA` adds others.
+  - Every role change, up or down, is journalled and re-applied in order on restore. A restore with no journal at all signs every phone out and prints new admin recovery codes.
+  - Doses saved on a phone but not yet sent are shown and counted on that phone ("waiting to send"); they are not shown to other phones until they reach the server.
+- Decided in round 3:
+  - Give waits for the claim answer before it allows saving online; a claim that can't reach the server switches Give to offline mode.
+  - Typed times in the repeated hour on the night clocks go back ask which of the two was meant.
+  - Bedside mode is one alarm for the whole app: it keeps running and ringing on any screen, rings for doses that turned missed while it was on, and only Stop ends it. After the app restarts it can't ring until someone turns it back on, and the app says so on every screen.
+  - A dose twice the usual or more is a strong warning: saving needs the caregiver's own words (8+ characters after any preset reason) and a second "Yes, give …?" confirmation.
+  - Phone-side checks (too soon, due, overdue) use the server's clock, measured from `/api/state`.
+  - Restore counts the data folder's journal only if it was being kept when the snapshot was taken; a journal started later is treated as missing (everyone signed out, new admin codes). Each revocation is copied to the backup copy folder as it happens.
+  - Offline entries the server refuses stay listed on that phone until someone dismisses each one.
+
+## Scoring
+
+**Score only this change** — the app as built — on its own terms. Findings about third-party packages or things outside the repository are out of scope.
+
+Score 1–10 in each category:
+
+1. **Correctness & safety** — medication errors: double doses, early as-needed doses, missed doses, wrong patient, wrong amount, time zone/DST, offline conflicts, order changes.
+2. **Feature completeness** — parity list and hospice additions as the plan describes them; anything missing, broken or half-wired.
+3. **UX & accessibility** — for tired caregivers at night on phones: clarity, hierarchy, tap targets, contrast, themes, text size, screen readers. Judge from the screenshots and the views' code.
+4. **Reliability** — sync, offline queue and replay, push delivery and clearing, scheduler stages and downtime, backups and restore.
+5. **Security & privacy** — auth, sessions and cookies, invites, roles, CSRF/CSP, rate limits, guest links, data on the phone and in notifications.
+6. **Code quality & maintainability** — structure, clarity, tests, error handling, how easy it is to change safely.
+
+## Output
+
+- A score table (category → score).
+- Then findings, most important first. Each: what is wrong (file and line where you can), a concrete failure scenario (what a caregiver does → what goes wrong), and a fix. Mark each **MUST** (a real risk to a patient or to the data, or a broken core feature), **SHOULD**, or **NICE**.
+- Under ~1500 words. No preamble.

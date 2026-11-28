@@ -1,0 +1,59 @@
+name: Report a problem
+description: Something in the app didn't do what you expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting this. **Please use invented names and medicines**: don't post real health details or real people's names.
+        If a dose may have been missed or doubled because of the app, say so at the top. Security problems go to a [private report](https://github.com/ryankhart/med-handoff/security/advisories/new) instead.
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did
+      description: The steps, as you would tell someone sitting next to you.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Screenshots help, with real names covered.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - iPhone (Home Screen app)
+        - iPhone (Safari)
+        - Android (installed app)
+        - Android (Chrome)
+        - Computer browser
+        - The server
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown at the bottom of More in the app, plus the phone's iOS or Android version if you know it.
+  - type: dropdown
+    id: care
+    attributes:
+      label: Did it affect a dose or a reminder?
+      options:
+        - "No"
+        - A reminder didn't arrive, or arrived late
+        - A dose was recorded wrongly, or couldn't be recorded
+        - The app allowed or blocked a dose it shouldn't have
+    validations:
+      required: true

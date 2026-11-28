@@ -1,0 +1,25 @@
+name: Suggest something
+description: An idea that would help your household
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use invented names and medicines. A few things are out of scope on purpose (drug-interaction checks, dosing advice, tracking): see [CONTRIBUTING.md](https://github.com/ryankhart/med-handoff/blob/main/CONTRIBUTING.md#what-is-out-of-scope).
+  - type: textarea
+    id: situation
+    attributes:
+      label: The situation
+      description: What happens at home that the app doesn't handle well today? Who is involved, and when?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What you do today instead
