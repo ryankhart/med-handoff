@@ -56,6 +56,20 @@ describe('report: unrecorded and anchored dose times', () => {
   });
 });
 
+test('CSV keeps a pasted note with a carriage return in one cell', async () => {
+  const t = await startTestApp({ start: at(1, 12, 0) });
+  try {
+    const h = await household(t);
+    const text = 'Visitor arrived\rKeys on table';
+    assert.equal((await h.admin.post('/api/notes', { personId: h.person.id, text })).status, 200);
+    const csv = await h.admin.get('/api/export.csv?personId=' + h.person.id + '&from=2026-06-01&to=2026-06-01');
+    assert.equal(csv.status, 200);
+    assert.ok(csv.data.endsWith(',"' + text + '"\r\n'));
+  } finally {
+    await t.close();
+  }
+});
+
 describe('report holds and history paging', () => {
   let t;
   let h;
